@@ -27,11 +27,13 @@ const Index = () => {
     setResult(null);
 
     try {
-      const response = await fetch("http://localhost:5678/webhook-test/tinyurl", {
+      const response = await fetch("https://nongracious-sau-resiniferous.ngrok-free.dev/webhook-test/tinyurl", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "ngrok-skip-browser-warning": "true",
         },
+        mode: "cors",
         body: JSON.stringify({ url }),
       });
 

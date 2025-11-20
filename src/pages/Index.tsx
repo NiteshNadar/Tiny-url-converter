@@ -28,11 +28,10 @@ const Index = () => {
     setResult(null);
 
     try {
-      const response = await fetch("https://nongracious-sau-resiniferous.ngrok-free.dev/webhook-test/tinyurl", {
+      const response = await fetch("http://localhost:5678/webhook/tinyurl", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "ngrok-skip-browser-warning": "true",
         },
         mode: "cors",
         body: JSON.stringify({ url }),
@@ -149,55 +148,41 @@ const Index = () => {
                   <span className="font-semibold">Your Shortened URL:</span>
                 </div>
                 
-                {/* Try to find the shortened URL in different possible fields */}
                 {(() => {
+                  // Extract the actual URL value from response
                   const shortUrl = result.output || result.shortUrl || result.short_url || 
                                    result.url || result.tinyurl || result.result || 
                                    result.data?.output || result.data?.url;
                   
-                  if (shortUrl) {
-                    return (
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 bg-background/50 p-4 rounded border border-primary/30">
-                          <a 
-                            href={shortUrl} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="text-secondary font-mono text-lg break-all hover:underline"
-                          >
-                            {shortUrl}
-                          </a>
-                        </div>
-                        
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="h-12 w-12 border-primary/30 hover:bg-primary/10"
-                          onClick={() => {
-                            navigator.clipboard.writeText(shortUrl);
-                            toast({
-                              title: "Copied!",
-                              description: "URL copied to clipboard",
-                            });
-                          }}
+                  return (
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 bg-background/50 p-4 rounded border border-primary/30">
+                        <a 
+                          href={shortUrl} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="text-secondary font-mono text-lg break-all hover:underline"
                         >
-                          <Copy className="h-5 w-5 text-primary" />
-                        </Button>
+                          {shortUrl}
+                        </a>
                       </div>
-                    );
-                  } else {
-                    // Show the full response if we can't find a URL field
-                    return (
-                      <div className="bg-background/50 p-4 rounded border border-border/50">
-                        <p className="text-sm text-muted-foreground mb-2">
-                          Received response (check console for full details):
-                        </p>
-                        <pre className="text-sm text-foreground font-mono overflow-x-auto whitespace-pre-wrap break-words">
-                          {JSON.stringify(result, null, 2)}
-                        </pre>
-                      </div>
-                    );
-                  }
+                      
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="h-12 w-12 border-primary/30 hover:bg-primary/10"
+                        onClick={() => {
+                          navigator.clipboard.writeText(shortUrl);
+                          toast({
+                            title: "Copied!",
+                            description: "URL copied to clipboard",
+                          });
+                        }}
+                      >
+                        <Copy className="h-5 w-5 text-primary" />
+                      </Button>
+                    </div>
+                  );
                 })()}
               </div>
             )}

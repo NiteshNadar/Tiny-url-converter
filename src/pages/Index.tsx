@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Link as LinkIcon, CheckCircle2 } from "lucide-react";
+import { Loader2, Link as LinkIcon, CheckCircle2, Copy } from "lucide-react";
+import confetti from "canvas-confetti";
 
 const Index = () => {
   const [url, setUrl] = useState("");
@@ -44,9 +45,17 @@ const Index = () => {
       const data = await response.json();
       setResult(data);
       
+      // Celebration confetti
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#FF00FF', '#00FFFF', '#8B5CF6'],
+      });
+      
       toast({
-        title: "Success",
-        description: "URL processed successfully!",
+        title: "Success! 🎉",
+        description: "URL shortened successfully!",
       });
     } catch (error) {
       toast({
@@ -113,17 +122,39 @@ const Index = () => {
             </form>
 
             {/* Result Display */}
-            {result && (
-              <div className="mt-6 p-6 rounded-lg bg-background/30 border border-secondary/50 space-y-3 animate-fade-in">
+            {result && result.output && (
+              <div className="mt-6 p-6 rounded-lg bg-background/30 border border-secondary/50 space-y-4 animate-fade-in">
                 <div className="flex items-center gap-2 text-secondary">
                   <CheckCircle2 className="h-5 w-5" />
-                  <span className="font-semibold">Result:</span>
+                  <span className="font-semibold">Your Shortened URL:</span>
                 </div>
                 
-                <div className="bg-background/50 p-4 rounded border border-border/50">
-                  <pre className="text-sm text-foreground font-mono overflow-x-auto whitespace-pre-wrap break-words">
-                    {JSON.stringify(result, null, 2)}
-                  </pre>
+                <div className="flex items-center gap-2">
+                  <div className="flex-1 bg-background/50 p-4 rounded border border-primary/30">
+                    <a 
+                      href={result.output} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-secondary font-mono text-lg break-all hover:underline"
+                    >
+                      {result.output}
+                    </a>
+                  </div>
+                  
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-12 w-12 border-primary/30 hover:bg-primary/10"
+                    onClick={() => {
+                      navigator.clipboard.writeText(result.output);
+                      toast({
+                        title: "Copied!",
+                        description: "URL copied to clipboard",
+                      });
+                    }}
+                  >
+                    <Copy className="h-5 w-5 text-primary" />
+                  </Button>
                 </div>
               </div>
             )}

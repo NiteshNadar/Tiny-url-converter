@@ -39,10 +39,29 @@ const Index = () => {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to process URL");
+        const errorText = await response.text();
+        throw new Error(`Failed to process URL: ${response.status} - ${errorText}`);
       }
 
-      const data = await response.json();
+      // Check if response has content
+      const contentType = response.headers.get("content-type");
+      if (!contentType || !contentType.includes("application/json")) {
+        throw new Error("Server did not return JSON. Check your webhook configuration.");
+      }
+
+      const text = await response.text();
+      if (!text || text.trim() === "") {
+        throw new Error("Server returned an empty response");
+      }
+
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (parseError) {
+        console.error("Failed to parse JSON:", text);
+        throw new Error("Server returned invalid JSON. Response: " + text.substring(0, 100));
+      }
+
       setResult(data);
       
       // Celebration confetti
@@ -82,11 +101,11 @@ const Index = () => {
           {/* Hero Section */}
           <div className="space-y-4">
             <h1 className="text-6xl font-bold tracking-tight">
-              <span className="neon-text-pink">URL</span>{" "}
-              <span className="neon-text-cyan">Shortener</span>
+              <span className="neon-text-pink">Tiny URL</span>{" "}
+              <span className="neon-text-cyan">Converter</span>
             </h1>
             <p className="text-xl text-muted-foreground">
-              Transform your links in the digital void
+              Long URL to Short URL Converter
             </p>
           </div>
 

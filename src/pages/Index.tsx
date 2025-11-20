@@ -62,6 +62,7 @@ const Index = () => {
         throw new Error("Server returned invalid JSON. Response: " + text.substring(0, 100));
       }
 
+      console.log("Webhook response:", data);
       setResult(data);
       
       // Celebration confetti
@@ -141,40 +142,63 @@ const Index = () => {
             </form>
 
             {/* Result Display */}
-            {result && result.output && (
+            {result && (
               <div className="mt-6 p-6 rounded-lg bg-background/30 border border-secondary/50 space-y-4 animate-fade-in">
                 <div className="flex items-center gap-2 text-secondary">
                   <CheckCircle2 className="h-5 w-5" />
                   <span className="font-semibold">Your Shortened URL:</span>
                 </div>
                 
-                <div className="flex items-center gap-2">
-                  <div className="flex-1 bg-background/50 p-4 rounded border border-primary/30">
-                    <a 
-                      href={result.output} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-secondary font-mono text-lg break-all hover:underline"
-                    >
-                      {result.output}
-                    </a>
-                  </div>
+                {/* Try to find the shortened URL in different possible fields */}
+                {(() => {
+                  const shortUrl = result.output || result.shortUrl || result.short_url || 
+                                   result.url || result.tinyurl || result.result || 
+                                   result.data?.output || result.data?.url;
                   
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="h-12 w-12 border-primary/30 hover:bg-primary/10"
-                    onClick={() => {
-                      navigator.clipboard.writeText(result.output);
-                      toast({
-                        title: "Copied!",
-                        description: "URL copied to clipboard",
-                      });
-                    }}
-                  >
-                    <Copy className="h-5 w-5 text-primary" />
-                  </Button>
-                </div>
+                  if (shortUrl) {
+                    return (
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 bg-background/50 p-4 rounded border border-primary/30">
+                          <a 
+                            href={shortUrl} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-secondary font-mono text-lg break-all hover:underline"
+                          >
+                            {shortUrl}
+                          </a>
+                        </div>
+                        
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="h-12 w-12 border-primary/30 hover:bg-primary/10"
+                          onClick={() => {
+                            navigator.clipboard.writeText(shortUrl);
+                            toast({
+                              title: "Copied!",
+                              description: "URL copied to clipboard",
+                            });
+                          }}
+                        >
+                          <Copy className="h-5 w-5 text-primary" />
+                        </Button>
+                      </div>
+                    );
+                  } else {
+                    // Show the full response if we can't find a URL field
+                    return (
+                      <div className="bg-background/50 p-4 rounded border border-border/50">
+                        <p className="text-sm text-muted-foreground mb-2">
+                          Received response (check console for full details):
+                        </p>
+                        <pre className="text-sm text-foreground font-mono overflow-x-auto whitespace-pre-wrap break-words">
+                          {JSON.stringify(result, null, 2)}
+                        </pre>
+                      </div>
+                    );
+                  }
+                })()}
               </div>
             )}
           </Card>

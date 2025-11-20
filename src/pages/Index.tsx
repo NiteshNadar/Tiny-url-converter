@@ -1,11 +1,144 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2, Link as LinkIcon, CheckCircle2 } from "lucide-react";
 
 const Index = () => {
+  const [url, setUrl] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<any>(null);
+  const { toast } = useToast();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!url.trim()) {
+      toast({
+        title: "Error",
+        description: "Please enter a URL",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
+    setResult(null);
+
+    try {
+      const response = await fetch("http://localhost:5678/webhook-test/tinyurl", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ url }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to process URL");
+      }
+
+      const data = await response.json();
+      setResult(data);
+      
+      toast({
+        title: "Success",
+        description: "URL processed successfully!",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to process URL",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <div className="min-h-screen relative overflow-hidden bg-background">
+      {/* Cyberpunk grid background */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--border))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border))_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-20" />
+      
+      {/* Animated glow orbs */}
+      <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[100px] animate-pulse" />
+      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-secondary/20 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: "1s" }} />
+      
+      <div className="relative container mx-auto px-4 py-20">
+        <div className="max-w-2xl mx-auto text-center space-y-8">
+          {/* Hero Section */}
+          <div className="space-y-4">
+            <h1 className="text-6xl font-bold tracking-tight">
+              <span className="neon-text-pink">URL</span>{" "}
+              <span className="neon-text-cyan">Shortener</span>
+            </h1>
+            <p className="text-xl text-muted-foreground">
+              Transform your links in the digital void
+            </p>
+          </div>
+
+          {/* URL Input Form */}
+          <Card className="glass neon-border p-8 space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="relative">
+                <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-primary" />
+                <Input
+                  type="url"
+                  placeholder="Enter your URL here..."
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  className="pl-10 h-12 bg-background/50 border-primary/30 focus:border-primary text-foreground placeholder:text-muted-foreground"
+                  disabled={loading}
+                />
+              </div>
+              
+              <Button
+                type="submit"
+                className="w-full h-12 bg-gradient-to-r from-primary to-accent hover:opacity-90 transition-opacity text-primary-foreground font-semibold"
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    Processing...
+                  </>
+                ) : (
+                  "Shorten URL"
+                )}
+              </Button>
+            </form>
+
+            {/* Result Display */}
+            {result && (
+              <div className="mt-6 p-6 rounded-lg bg-background/30 border border-secondary/50 space-y-3 animate-fade-in">
+                <div className="flex items-center gap-2 text-secondary">
+                  <CheckCircle2 className="h-5 w-5" />
+                  <span className="font-semibold">Result:</span>
+                </div>
+                
+                <div className="bg-background/50 p-4 rounded border border-border/50">
+                  <pre className="text-sm text-foreground font-mono overflow-x-auto whitespace-pre-wrap break-words">
+                    {JSON.stringify(result, null, 2)}
+                  </pre>
+                </div>
+              </div>
+            )}
+          </Card>
+
+          {/* Feature Pills */}
+          <div className="flex flex-wrap justify-center gap-3">
+            {["Fast", "Secure", "Reliable"].map((feature) => (
+              <div
+                key={feature}
+                className="px-4 py-2 rounded-full glass border border-primary/30 text-sm text-foreground"
+              >
+                {feature}
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

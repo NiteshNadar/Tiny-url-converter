@@ -158,26 +158,35 @@ const Index = () => {
 
             {/* Result Display */}
             {result && (
-              <div className="mt-6 p-6 rounded-lg bg-background/30 border border-secondary/50 space-y-4 animate-fade-in">
-                <div className="flex items-center gap-2 text-secondary">
+              <div className="mt-6 p-6 rounded-lg glass neon-border space-y-4 animate-fade-in">
+                <div className="flex items-center gap-2 text-primary">
                   <CheckCircle2 className="h-5 w-5" />
-                  <span className="font-semibold">Your Shortened URL:</span>
+                  <span className="font-semibold text-lg">Your Converted URL:</span>
                 </div>
                 
                 {(() => {
-                  // Extract the actual URL value from response
-                  const shortUrl = result.output || result.shortUrl || result.short_url || 
-                                   result.url || result.tinyurl || result.result || 
-                                   result.data?.output || result.data?.url;
+                  // Extract URL from message or other fields
+                  let shortUrl = '';
+                  
+                  if (result.message) {
+                    // Extract URL from message string like "🎉 Congratulations! This is your tiny URL: https://tinyurl.com/..."
+                    const urlMatch = result.message.match(/(https?:\/\/[^\s]+)/);
+                    shortUrl = urlMatch ? urlMatch[1] : '';
+                  } else {
+                    // Fallback to direct fields
+                    shortUrl = result.output || result.shortUrl || result.short_url || 
+                               result.url || result.tinyurl || result.result || 
+                               result.data?.output || result.data?.url || '';
+                  }
                   
                   return (
-                    <div className="flex items-center gap-2">
-                      <div className="flex-1 bg-background/50 p-4 rounded border border-primary/30">
+                    <div className="flex items-center gap-3">
+                      <div className="flex-1 bg-gradient-to-r from-primary/10 to-accent/10 p-5 rounded-lg border-2 border-primary/50 hover:border-primary transition-colors">
                         <a 
                           href={shortUrl} 
                           target="_blank" 
                           rel="noopener noreferrer"
-                          className="text-secondary font-mono text-lg break-all hover:underline"
+                          className="text-primary font-mono text-xl font-semibold break-all hover:text-accent transition-colors"
                         >
                           {shortUrl}
                         </a>
@@ -186,7 +195,7 @@ const Index = () => {
                       <Button
                         variant="outline"
                         size="icon"
-                        className="h-12 w-12 border-primary/30 hover:bg-primary/10"
+                        className="h-14 w-14 border-2 border-primary/50 hover:bg-primary/20 hover:border-primary transition-all"
                         onClick={() => {
                           navigator.clipboard.writeText(shortUrl);
                           toast({
@@ -195,7 +204,7 @@ const Index = () => {
                           });
                         }}
                       >
-                        <Copy className="h-5 w-5 text-primary" />
+                        <Copy className="h-6 w-6 text-primary" />
                       </Button>
                     </div>
                   );

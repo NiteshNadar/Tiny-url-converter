@@ -28,6 +28,8 @@ const Index = () => {
     setResult(null);
 
     try {
+      console.log("Sending request to webhook with URL:", url);
+      
       const response = await fetch("https://nongracious-sau-resiniferous.ngrok-free.dev/webhook-test/tinyurl", {
         method: "POST",
         headers: {
@@ -37,6 +39,8 @@ const Index = () => {
         mode: "cors",
         body: JSON.stringify({ url }),
       });
+      
+      console.log("Response status:", response.status);
 
       if (!response.ok) {
         const errorText = await response.text();
@@ -78,9 +82,20 @@ const Index = () => {
         description: "URL shortened successfully!",
       });
     } catch (error) {
+      console.error("Request failed:", error);
+      
+      let errorMessage = "Failed to process URL";
+      if (error instanceof Error) {
+        if (error.message.includes("fetch")) {
+          errorMessage = "Cannot connect to webhook. Please check: 1) Is ngrok running? 2) Is your n8n workflow active? 3) Does the webhook allow CORS?";
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
       toast({
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to process URL",
+        title: "Connection Error",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {

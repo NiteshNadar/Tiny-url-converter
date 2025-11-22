@@ -30,7 +30,7 @@ const Index = () => {
     try {
       console.log("Sending request to webhook with URL:", url);
       
-      const response = await fetch("http://localhost:5678/webhook-production/tinyurl", {
+      const response = await fetch("https://nongracious-sau-resiniferous.ngrok-free.dev/webhook-production/tinyurl", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

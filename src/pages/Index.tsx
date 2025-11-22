@@ -28,10 +28,11 @@ const Index = () => {
     setResult(null);
 
     try {
-      const response = await fetch("http://localhost:5678/webhook/tinyurl", {
+      const response = await fetch("https://nongracious-sau-resiniferous.ngrok-free.dev/webhook-test/tinyurl", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "ngrok-skip-browser-warning": "true",
         },
         mode: "cors",
         body: JSON.stringify({ url }),
@@ -135,7 +136,7 @@ const Index = () => {
                     Processing...
                   </>
                 ) : (
-                  "Shorten URL"
+                  "Convert"
                 )}
               </Button>
             </form>
@@ -188,17 +189,6 @@ const Index = () => {
             )}
           </Card>
 
-          {/* Feature Pills */}
-          <div className="flex flex-wrap justify-center gap-3">
-            {["Fast", "Secure", "Reliable"].map((feature) => (
-              <div
-                key={feature}
-                className="px-4 py-2 rounded-full glass border border-primary/30 text-sm text-foreground"
-              >
-                {feature}
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </div>
